@@ -2,9 +2,11 @@ from datetime import datetime
 
 from openpyxl import Workbook, load_workbook
 
-from src.config import DATABASE_DIR
+from src.config import ROOT_DIR
 
-ATTENDANCE_FILE = DATABASE_DIR / "attendance.xlsx"
+# The Excel file is saved inside the "excel attendance" folder
+ATTENDANCE_FOLDER = ROOT_DIR / "excel attendance"
+ATTENDANCE_FILE = ATTENDANCE_FOLDER / "attendance.xlsx"
 
 HEADERS = ["Student ID", "Date", "Time", "Status"]
 
@@ -32,6 +34,9 @@ def mark_attendance(student_id, file_path=ATTENDANCE_FILE):
       "already"  -> the student was already marked today
       "file_open" -> the Excel file is open in Excel, close it and retry
     """
+
+    # Create the folder if it does not exist
+    file_path.parent.mkdir(parents=True, exist_ok=True)
 
     now = datetime.now()
     today = now.strftime("%Y-%m-%d")
