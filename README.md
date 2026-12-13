@@ -20,12 +20,25 @@ is a **live human** (not a photo or a video), and records attendance in an
 |---|---|
 | Face engine (MTCNN + InceptionResnetV1) | Done |
 | Data collection | Done |
-| Feature extraction | TODO |
-| Training / evaluation | TODO |
-| Recognition | TODO |
-| Liveness (anti-spoofing) | TODO |
-| Excel attendance | TODO |
-| Streamlit app | TODO |
+| Feature extraction | Done |
+| Training / evaluation | Done |
+| Recognition | Done |
+| Liveness (head-turn challenge) | Done (needs real camera testing) |
+| Excel attendance | Done |
+| Full attendance program (`take_attendance`) | Done |
+| Streamlit app | Optional / not started |
+
+## Run order (after you have the dataset)
+
+```powershell
+python -m src.extract_features
+python -m src.train_model
+python -m src.evaluate_model
+python -m src.take_attendance
+```
+
+`models/` is not in git, so every teammate runs the first two commands
+on their own machine to build the model.
 
 ## Setup
 
