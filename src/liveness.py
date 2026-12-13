@@ -11,6 +11,12 @@ from src.face_engine import FaceEngine
 # to count as a head turn
 TURN_LIMIT = 0.25
 
+# How many random steps the person must do
+NUMBER_OF_STEPS = 4
+
+# Head must be this close to the center to count as "looking straight"
+CENTER_LIMIT = 0.15
+
 # Seconds the person has for each step
 TIME_PER_STEP = 8
 
@@ -48,25 +54,34 @@ def get_yaw(engine, image):
 
 class LivenessChecker:
     """
-    The person must turn the head LEFT and RIGHT in a random order.
+    The person must turn the head LEFT or RIGHT for 4 random steps.
     A photo or a recorded video cannot follow a random order.
     """
 
     def __init__(self):
 
-        self.steps = ["LEFT", "RIGHT"]
-        random.shuffle(self.steps)
+        # 4 random steps, but always at least one LEFT and one RIGHT
+        self.steps = [random.choice(["LEFT", "RIGHT"]) for _ in range(NUMBER_OF_STEPS)]
+
+        while len(set(self.steps)) == 1:
+            self.steps = [random.choice(["LEFT", "RIGHT"]) for _ in range(NUMBER_OF_STEPS)]
 
         self.current = 0                # which step we are on
         self.step_start = time.time()   # when this step started
+        self.waiting_center = False     # must look straight between steps
         self.status = "running"         # running / passed / failed
 
     def instruction(self):
 
-        if self.current < len(self.steps):
-            return f"Turn your head {self.steps[self.current]}"
+        if self.current >= len(self.steps):
+            return ""
 
-        return ""
+        number = f"({self.current + 1}/{len(self.steps)})"
+
+        if self.waiting_center:
+            return f"{number} Look straight"
+
+        return f"{number} Turn your head {self.steps[self.current]}"
 
     def update(self, yaw):
         """Call this for every frame with the yaw of the face."""
@@ -82,6 +97,12 @@ class LivenessChecker:
         if yaw is None:
             return self.status
 
+        # Between two steps the person must come back to the center
+        if self.waiting_center:
+            if abs(yaw) <= CENTER_LIMIT:
+                self.waiting_center = False
+            return self.status
+
         target = self.steps[self.current]
 
         done = (
@@ -92,6 +113,7 @@ class LivenessChecker:
         if done:
             self.current += 1
             self.step_start = time.time()
+            self.waiting_center = True
 
             if self.current == len(self.steps):
                 self.status = "passed"
