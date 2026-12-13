@@ -12,7 +12,6 @@ is a **live human** (not a photo or a video), and records attendance in an
 4. `evaluate_model` - measure accuracy on validation / test sets
 5. `recognition` + `liveness` - identify the student and verify real presence
 6. `attendance` - write the record to Excel, no duplicates for the same day
-7. `app.py` - Streamlit interface
 
 ## Project status
 
@@ -26,7 +25,6 @@ is a **live human** (not a photo or a video), and records attendance in an
 | Liveness (head-turn challenge) | Done (needs real camera testing) |
 | Excel attendance | Done |
 | Full attendance program (`take_attendance`) | Done |
-| Streamlit app | Optional / not started |
 
 ## Run order (after you have the dataset)
 
@@ -66,9 +64,8 @@ python -m src.collect_data --id S001 --split train --count 20
 src/        source code
 dataset/    face images (NOT in git - private)
 models/     trained models (NOT in git)
-database/   local data (NOT in git)
+excel attendance/  attendance Excel file (NOT in git)
 reports/    evaluation output (NOT in git)
-pages/      Streamlit pages
 ```
 
 ## Privacy
