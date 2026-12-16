@@ -110,7 +110,7 @@ def collect_data(student_id, split, count):
 
             cv2.putText(
                 display,
-                f"Student: {student_id}",
+                f"Student: {student_id} ({split})",
                 (15, 30),
                 cv2.FONT_HERSHEY_SIMPLEX,
                 0.7,
@@ -167,6 +167,8 @@ def collect_data(student_id, split, count):
     print(f"Total images saved: {saved}")
     print(f"Location: {save_dir}")
 
+    return saved
+
 
 if __name__ == "__main__":
 
@@ -178,7 +180,7 @@ if __name__ == "__main__":
 
     parser.add_argument(
         "--split",
-        choices=["train", "validation", "test"],
+        choices=["train", "validation", "test", "all"],
         required=True
     )
 
@@ -196,8 +198,25 @@ if __name__ == "__main__":
     if args.count <= 0:
         parser.error("Count must be positive")
 
-    collect_data(
-        args.id,
-        args.split,
-        args.count
-    )
+    if args.split == "all":
+
+        # Take the 3 parts one after another: 20 + 8 + 8 images
+        for split, count in [("train", 20), ("validation", 8), ("test", 8)]:
+
+            if split != "train":
+                input("Change your position or lighting, then press Enter...")
+
+            print(f"\n--- Now collecting: {split} ---")
+
+            saved = collect_data(args.id, split, count)
+
+            # Stop if the user pressed Q before finishing
+            if saved < count:
+                break
+
+    else:
+        collect_data(
+            args.id,
+            args.split,
+            args.count
+        )
