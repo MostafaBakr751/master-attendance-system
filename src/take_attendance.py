@@ -45,6 +45,7 @@ def main():
     checker = None         # the liveness (head turn) checker
     confirm_count = 0
     confirm_start = 0
+    last_frame_time = time.time()
 
     message = ""
     color = YELLOW
@@ -63,9 +64,26 @@ def main():
             image = engine.prepare_image(frame)
             detections = engine.detect_faces(image)
             one_face = len(detections) == 1
+            crowded = len(detections) > 1      # more than one person
+
+            # While an extra person is in the frame, pause the timers
+            # so the user is not punished for it.
+            now = time.time()
+            if crowded:
+                pause = now - last_frame_time
+                confirm_start += pause
+                if checker is not None:
+                    checker.step_start += pause
+            last_frame_time = now
+
+            # ---------- Extra person during liveness / confirm ----------
+            if crowded and state in ("liveness", "confirm"):
+
+                message = "One person only - please wait"
+                color = RED
 
             # ---------- State 1: who is this? ----------
-            if state == "recognize":
+            elif state == "recognize":
 
                 message = "Look at the camera"
                 color = YELLOW
@@ -194,9 +212,10 @@ def main():
                     count = 0
 
             # ---------- Draw on the screen ----------
-            if one_face and state != "result":
-                x1, y1, x2, y2 = map(int, detections[0]["box"])
-                cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
+            if state != "result":
+                for d in detections:
+                    x1, y1, x2, y2 = map(int, d["box"])
+                    cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
 
             # Mirror view like a real mirror
             frame = cv2.flip(frame, 1)
