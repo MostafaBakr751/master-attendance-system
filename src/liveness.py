@@ -110,6 +110,16 @@ class LivenessChecker:
             or (target == "LEFT" and yaw <= -TURN_LIMIT)
         )
 
+        # Turned to the WRONG side -> fail (a video can not follow the order)
+        wrong = (
+            (target == "RIGHT" and yaw <= -TURN_LIMIT)
+            or (target == "LEFT" and yaw >= TURN_LIMIT)
+        )
+
+        if wrong:
+            self.status = "failed"
+            return self.status
+
         if done:
             self.current += 1
             self.step_start = time.time()
