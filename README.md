@@ -1,4 +1,4 @@
-# MASTER - Face Recognition Attendance System
+# Face Recognition Attendance System with Liveness Detection
 
 Attendance system that recognizes students with a webcam, makes sure the person
 is a **live human** (not a photo or a video), and records attendance in an
@@ -22,7 +22,7 @@ is a **live human** (not a photo or a video), and records attendance in an
 | Feature extraction | Done |
 | Training / evaluation | Done |
 | Recognition | Done |
-| Liveness (head-turn challenge) | Done (needs real camera testing) |
+| Liveness (head-turn challenge) | Done |
 | Excel attendance | Done |
 | Full attendance program (`take_attendance`) | Done |
 
@@ -72,8 +72,3 @@ reports/    evaluation output (NOT in git)
 
 `dataset/` contains students' faces and is excluded by `.gitignore`.
 Never push it to GitHub. Share it with the team privately.
-
-## Team workflow
-
-- One branch per person / feature, merge through pull requests.
-- Do not edit the same file at the same time.
